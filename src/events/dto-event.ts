@@ -1,5 +1,5 @@
-import {EventDecorator} from "./event-decorator";
-import type {DtoEventInstance, NamedEventCtor} from "./types";
+import {EventDecorator} from "./event-decorator.js";
+import type {DtoEventInstance, NamedEventCtor} from "./types.js";
 
 /** Builds an `Event` subclass carrying a single payload value. */
 export function DtoEvent<TValue = unknown>(

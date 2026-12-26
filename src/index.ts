@@ -1,14 +1,14 @@
-export {mold} from "./mold";
-export type {MoldAttributes, MoldChild, MoldStyle} from "./mold";
+export {mold} from "./mold.js";
+export type {MoldAttributes, MoldChild, MoldStyle} from "./mold.js";
 
-export {KhnumError} from "./errors";
+export {KhnumError} from "./errors.js";
 
-export {Clay} from "./clay";
+export {Clay} from "./clay.js";
 
-export {Shape} from "./shape";
-export type {AttributeMap, Fireable, Vessel} from "./shape";
+export {Shape} from "./shape.js";
+export type {AttributeMap, Fireable, Vessel} from "./shape.js";
 
-export {Ennead} from "./ennead";
+export {Ennead} from "./ennead.js";
 
-export {EventDecorator, ChangedEvent, DtoEvent} from "./events";
-export type {ChangedEventInstance, DtoEventInstance, NamedEventCtor} from "./events";
+export {EventDecorator, ChangedEvent, DtoEvent} from "./events/index.js";
+export type {ChangedEventInstance, DtoEventInstance, NamedEventCtor} from "./events/index.js";

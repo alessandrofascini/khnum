@@ -1,4 +1,4 @@
-import {KhnumError} from "../errors";
+import {KhnumError} from "../errors.js";
 
 // ECMAScript's `\s` (WhiteSpace + LineTerminator code points), checked by code point
 // instead of a regex.

@@ -1,4 +1,4 @@
-import {KhnumError} from "./errors";
+import {KhnumError} from "./errors.js";
 
 export type MoldStyle = Partial<Record<keyof CSSStyleDeclaration, string | undefined>>;
 export type MoldAttributes = Record<string, unknown> & {style?: MoldStyle};

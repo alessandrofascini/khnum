@@ -1,6 +1,6 @@
-import {Clay} from "./clay";
-import {AttributeName} from "./internal/attribute-name";
-import {makeComponentId, toRenderMethodName} from "./utils";
+import {Clay} from "./clay.js";
+import {AttributeName} from "./internal/attribute-name.js";
+import {makeComponentId, toRenderMethodName} from "./utils.js";
 
 /** Something that must be fired (registered with `customElements`) before it can be used. */
 export interface Fireable {
