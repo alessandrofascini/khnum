@@ -22,9 +22,14 @@
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/khnum.js",
-      "require": "./dist/khnum.umd.cjs"
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/khnum.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/khnum.umd.cjs"
+      }
     }
   },
   "files": [
@@ -32,7 +37,7 @@
   ],
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && node scripts/dcts.mjs",
     "prepublishOnly": "npm run typecheck && npm run test && npm run build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
