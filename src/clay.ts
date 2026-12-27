@@ -25,7 +25,7 @@ export class Clay extends HTMLElement {
     for (const cleanup of this.#cleanups) {
       cleanup();
     }
-    this.#cleanups.length = 0;
+    this.#cleanups = [];
   }
 
   beforeDisconnect(cleanup: Cleanup): void {
