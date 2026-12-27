@@ -40,6 +40,19 @@ describe("mold", () => {
     expect(el.getAttribute("data-flag")).toBe("true");
   });
 
+  it("skips null and undefined attribute values instead of writing them as text (issue #7)", () => {
+    const el = mold("div", {label: null, title: undefined, id: "x"});
+    expect(el.hasAttribute("label")).toBe(false);
+    expect(el.hasAttribute("title")).toBe(false);
+    expect(el.getAttribute("id")).toBe("x");
+  });
+
+  it("still writes false as the text 'false', for aria and draggable-style attributes", () => {
+    const el = mold("div", {"aria-hidden": false, draggable: false});
+    expect(el.getAttribute("aria-hidden")).toBe("false");
+    expect(el.getAttribute("draggable")).toBe("false");
+  });
+
   it("applies each style entry from props.style, skipping undefined values", () => {
     const el = mold("div", {style: {color: "red", backgroundColor: undefined}});
     expect(el.style.color).toBe("red");

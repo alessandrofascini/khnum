@@ -76,7 +76,7 @@ mold(MyCustomElement, {label: "hi"});
 ```
 
 - `target` — a tag name, or a custom element constructor.
-- `propsOrChild` — omitted entirely, a `Node`/`string` (appended as the first child), or a plain attributes object (`style` is applied via `CSSStyleDeclaration.setProperty`, `undefined` style values are skipped; everything else via `setAttribute`, stringified). Anything else throws `KhnumError`.
+- `propsOrChild` — omitted entirely, a `Node`/`string` (appended as the first child), or a plain attributes object (`style` is applied via `CSSStyleDeclaration.setProperty`, `undefined` style values are skipped; everything else via `setAttribute`, stringified; `null` and `undefined` attribute values are skipped). Anything else throws `KhnumError`.
 - `...children` — appended in order, `null`/`undefined` entries skipped.
 
 ### `Ennead`
