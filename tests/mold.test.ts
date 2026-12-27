@@ -40,10 +40,39 @@ describe("mold", () => {
     expect(el.getAttribute("data-flag")).toBe("true");
   });
 
+  it("skips null and undefined attribute values instead of writing them as text (issue #7)", () => {
+    const el = mold("div", {label: null, title: undefined, id: "x"});
+    expect(el.hasAttribute("label")).toBe(false);
+    expect(el.hasAttribute("title")).toBe(false);
+    expect(el.getAttribute("id")).toBe("x");
+  });
+
+  it("still writes false as the text 'false', for aria and draggable-style attributes", () => {
+    const el = mold("div", {"aria-hidden": false, draggable: false});
+    expect(el.getAttribute("aria-hidden")).toBe("false");
+    expect(el.getAttribute("draggable")).toBe("false");
+  });
+
   it("applies each style entry from props.style, skipping undefined values", () => {
     const el = mold("div", {style: {color: "red", backgroundColor: undefined}});
     expect(el.style.color).toBe("red");
     expect(el.style.backgroundColor).toBe("");
+  });
+
+  it("applies a camelCase style name (issue #6)", () => {
+    const el = mold("div", {style: {backgroundColor: "red"}});
+    expect(el.style.backgroundColor).toBe("red");
+  });
+
+  it("applies a kebab-case style name and a custom property (issue #6)", () => {
+    const el = mold("div", {style: {"background-color": "red", "--gap": "4px"}});
+    expect(el.style.getPropertyValue("background-color")).toBe("red");
+    expect(el.style.getPropertyValue("--gap")).toBe("4px");
+  });
+
+  it("rejects a misspelled style name at compile time (issue #6)", () => {
+    // @ts-expect-error "backgroundColr" is not a CSS property name
+    mold("div", {style: {backgroundColr: "red"}});
   });
 
   it("appends rest-arg children in order, skipping null/undefined", () => {

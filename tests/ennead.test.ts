@@ -1,17 +1,9 @@
 import {describe, expect, it, vi} from "vitest";
 import {Ennead} from "../src/ennead";
-import {Shape, type AttributeMap, type Vessel} from "../src/shape";
+import {mold} from "../src/mold";
+import {Shape} from "../src/shape";
 
-// A real component is authored with its own narrow Props type (methods like render() would
-// conflict with AttributeMap's blanket `[x: string]: string | null` index signature). .use()
-// is typed to take Vessel<AttributeMap> though, so passing a real component through it needs
-// the same type-erasing cast ennead.ts itself uses on its own Container (`as unknown as
-// AnyVessel`) -- there's no way around it while keeping a normally-typed component.
 type ChildProps = {label: string | null};
-
-function asAnyVessel(vessel: Vessel<ChildProps>): Vessel<AttributeMap> {
-  return vessel as unknown as Vessel<AttributeMap>;
-}
 
 describe("Ennead", () => {
   it("dedupes attributeNames added via .attributeNames()", () => {
@@ -39,7 +31,7 @@ describe("Ennead", () => {
     class Child extends Shape<ChildProps>("ennead-use-child", ["label"]) {
       render(): void {}
     }
-    const Widget = new Ennead("ennead-use").use(asAnyVessel(Child)).build();
+    const Widget = new Ennead("ennead-use").use(Child).build();
     expect(Widget.attributeNames).toEqual(["label"]);
 
     Widget.fire();
@@ -52,7 +44,7 @@ describe("Ennead", () => {
         this.textContent = this.label ?? "";
       }
     }
-    const Widget = new Ennead("ennead-render").use(asAnyVessel(Child)).build();
+    const Widget = new Ennead("ennead-render").use(Child).build();
     Widget.fire();
 
     const el = new Widget();
@@ -72,7 +64,7 @@ describe("Ennead", () => {
     class Child extends Shape<ChildProps>("ennead-null-child", ["label"]) {
       render(): void {}
     }
-    const Widget = new Ennead("ennead-null").use(asAnyVessel(Child)).build();
+    const Widget = new Ennead("ennead-null").use(Child).build();
     Widget.fire();
 
     const el = new Widget();
@@ -95,7 +87,7 @@ describe("Ennead", () => {
         super.attributeChangedCallback(name, oldValue, newValue);
       }
     }
-    const Widget = new Ennead("ennead-fanout").use(asAnyVessel(Child)).build();
+    const Widget = new Ennead("ennead-fanout").use(Child).build();
     Widget.fire();
 
     const el = new Widget();
@@ -108,13 +100,79 @@ describe("Ennead", () => {
     el.remove();
   });
 
+  it("passes one container attribute to two children that declare it, and not to a child that does not", () => {
+    class A extends Shape<ChildProps>("ennead-two-a", ["label"]) {
+      declare text?: HTMLElement;
+      render(): void {
+        this.replaceChildren(this.renderLabel());
+      }
+      renderLabel(): HTMLElement {
+        this.text ??= document.createElement("b");
+        this.text.textContent = `a:${this.label ?? "none"}`;
+        return this.text;
+      }
+    }
+    class B extends Shape<ChildProps>("ennead-two-b", ["label"]) {
+      declare text?: HTMLElement;
+      render(): void {
+        this.replaceChildren(this.renderLabel());
+      }
+      renderLabel(): HTMLElement {
+        this.text ??= document.createElement("b");
+        this.text.textContent = `b:${this.label ?? "none"}`;
+        return this.text;
+      }
+    }
+    class C extends Shape<{other: string | null}>("ennead-two-c", ["other"]) {
+      render(): void {
+        this.textContent = "c";
+      }
+    }
+    const Widget = new Ennead("ennead-two").use(A).use(B).use(C).build();
+    Widget.fire();
+
+    const el = new Widget();
+    document.body.append(el);
+    const [a, b, c] = [...el.children] as HTMLElement[];
+
+    el.setAttribute("label", "one");
+    expect(a?.textContent).toBe("a:one");
+    expect(b?.textContent).toBe("b:one");
+    expect(c?.hasAttribute("label")).toBe(false);
+
+    el.label = "two";
+    expect(a?.textContent).toBe("a:two");
+    expect(b?.textContent).toBe("b:two");
+
+    el.remove();
+  });
+
+  it("forwards an attribute from mold() and from markup to the children", () => {
+    class Child extends Shape<ChildProps>("ennead-attr-child", ["label"]) {
+      render(): void {}
+    }
+    const Widget = new Ennead("ennead-attr").use(Child).build();
+    Widget.fire();
+
+    const molded = mold(Widget, {label: "hi"});
+    document.body.append(molded);
+    expect(molded.children[0]?.getAttribute("label")).toBe("hi");
+
+    document.body.insertAdjacentHTML("beforeend", '<ennead-attr label="hi"></ennead-attr>');
+    const parsed = document.body.lastElementChild!;
+    expect(parsed.children[0]?.getAttribute("label")).toBe("hi");
+
+    molded.remove();
+    parsed.remove();
+  });
+
   it("build() snapshots the current configuration -- later .use() calls do not affect an already-built Container", () => {
     class Child extends Shape<ChildProps>("ennead-snapshot-child", ["label"]) {
       render(): void {}
     }
     const builder = new Ennead("ennead-snapshot");
     const Widget = builder.build();
-    builder.use(asAnyVessel(Child));
+    builder.use(Child);
     expect(Widget.attributeNames).toEqual([]);
   });
 });
