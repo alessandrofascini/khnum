@@ -1,6 +1,8 @@
 import {KhnumError} from "./errors";
 
-export type MoldStyle = Partial<Record<keyof CSSStyleDeclaration, string | undefined>>;
+export type MoldStyle = Partial<
+  Record<keyof CSSStyleDeclaration | `${string}-${string}`, string | undefined>
+>;
 export type MoldAttributes = Record<string, unknown> & {style?: MoldStyle};
 export type MoldChild = Node | string | null | undefined;
 
@@ -16,7 +18,14 @@ function applyAttributes(el: HTMLElement, props: MoldAttributes): void {
   if (style) {
     for (const prop in style) {
       const value = (style as Record<string, string | undefined>)[prop];
-      if (value !== undefined) el.style.setProperty(prop, value);
+      if (value === undefined) continue;
+      if (prop.includes("-")) {
+        // CSS names and custom properties: "background-color", "--gap"
+        el.style.setProperty(prop, value);
+      } else {
+        // camelCase names: "backgroundColor", "color", "cssFloat"
+        (el.style as unknown as Record<string, string>)[prop] = value;
+      }
     }
   }
 }
