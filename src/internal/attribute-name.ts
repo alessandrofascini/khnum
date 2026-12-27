@@ -1,4 +1,4 @@
-import {KhnumError} from "../errors";
+import {KhnumError} from "@/errors";
 
 // ECMAScript's `\s` (WhiteSpace + LineTerminator code points), checked by code point
 // instead of a regex.
@@ -88,7 +88,6 @@ export class AttributeName {
     this.attributeName = "";
     let started = false; // have we passed the leading run of non-alphanumeric characters?
     let prevWasWord = false; // for propName: capitalize the next word char after a separator
-    let prevWasLower = false; // for attributeName: hyphenate before an uppercase propName char
 
     for (let i = 0; i < raw.length; i++) {
       const ch = raw[i];
@@ -117,15 +116,16 @@ export class AttributeName {
         outChar = ch;
       }
 
-      const outIsUpper = outChar >= "A" && outChar <= "Z";
-      if (outIsUpper && prevWasLower) {
+      // Like the DOM's dataset rule: every uppercase letter starts a new hyphenated segment,
+      // so "gridXY" -> "grid-x-y" and "XMLParser" -> "x-m-l-parser". The first output letter
+      // is always lowercase, so the attribute name never starts with a hyphen.
+      if (outChar >= "A" && outChar <= "Z") {
         this.attributeName += "-";
       }
       this.attributeName += outChar.toLowerCase();
       this.propName += outChar;
 
       prevWasWord = isWordChar(code);
-      prevWasLower = outChar >= "a" && outChar <= "z";
     }
   }
 }
