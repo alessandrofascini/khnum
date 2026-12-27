@@ -10,25 +10,46 @@ export interface Fireable {
 /** Maps camelCase property names to their (string | null) attribute-backed value. */
 export type AttributeMap = Record<string, string | null>;
 
-export type Vessel<TProps extends object = object> = Fireable & {
-  new (): Clay & {readonly componentId: string} & {[K in keyof TProps]: TProps[K]};
+export type Vessel<TProps extends object = object, TRender extends object = object> = Fireable & {
+  new (): Clay & {readonly componentId: string} & {[K in keyof TProps]: TProps[K]} & TRender;
   readonly tagName: string;
   readonly observedAttributes: string[];
   readonly attributeNames: string[];
+};
+
+// Attribute name -> property name, the same mapping AttributeName uses at run time:
+// "is-active" -> "isActive", "grid-x-y" -> "gridXY", "a-b-c" -> "aBC", "item-2" -> "item2".
+type PropName<S extends string> = S extends `${infer H}-${infer T}`
+  ? `${H}${Capitalize<PropName<T>>}`
+  : S;
+
+// Each attribute name becomes a reactive property.
+type PropsFromNames<N extends readonly string[]> = {
+  [K in N[number] as PropName<K>]: string | null;
 };
 
 /**
  * Shapes `Clay` into a `Vessel`: a custom element class with attribute-backed
  * reactive properties. Setting a property (or its attribute) calls
  * `render<PropName>()` when connected, instead of forcing a full `render()`.
- * Pass `TProps` (a type with no index signature, e.g. `{ label: string | null }`)
- * to type the resulting properties.
+ * Pass the attribute names to type the properties from them, or pass `TProps`
+ * explicitly (e.g. `Shape<{label: string | null}>(...)`) as before.
  */
+export function Shape<const N extends readonly string[] = readonly []>(
+  tagName: string,
+  attributeNames?: N,
+  dependencies?: readonly Fireable[],
+): Vessel<PropsFromNames<N>>;
 export function Shape<TProps extends object = object>(
+  tagName: string,
+  attributeNames?: readonly string[],
+  dependencies?: readonly Fireable[],
+): Vessel<TProps>;
+export function Shape(
   tagName: string,
   attributeNames: readonly string[] = [],
   dependencies: readonly Fireable[] = [],
-): Vessel<TProps> {
+): unknown {
   const propNames = new Array(attributeNames.length);
   const htmlNames = new Array(attributeNames.length);
   const propNameByAttrName = new Map<string, string>();
@@ -102,5 +123,5 @@ export function Shape<TProps extends object = object>(
     }
   });
 
-  return Base as unknown as Vessel<TProps>;
+  return Base;
 }
