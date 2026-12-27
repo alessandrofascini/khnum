@@ -17,7 +17,8 @@ describe("Shape - attribute names that shadow built-in members", () => {
 
   it("lets an 'is-connected' attribute replace the connection check used by render<Prop>()", () => {
     const calls: string[] = [];
-    class Connected extends Shape("shape-shadow-connected", ["is-connected"]) {
+    // Untyped on purpose: a typed "isConnected: string | null" conflicts with HTMLElement's boolean.
+    class Connected extends Shape<object>("shape-shadow-connected", ["is-connected"]) {
       render(): void {}
       renderIsConnected(): void {
         calls.push("isConnected");

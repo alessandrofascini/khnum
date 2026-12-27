@@ -48,7 +48,7 @@ export class Ennead {
       ]),
     );
 
-    class Container extends Shape(tagName, attributeNames, dependencies) {
+    class Container extends Shape<object>(tagName, attributeNames, dependencies) {
       render(): void {
         const children = components.map((ChildComponent, index) => {
           const child = new ChildComponent();
