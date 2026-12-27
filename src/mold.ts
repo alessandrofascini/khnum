@@ -1,4 +1,4 @@
-import {KhnumError} from "./errors";
+import {KhnumError} from "@/errors";
 
 export type MoldStyle = Partial<
   Record<keyof CSSStyleDeclaration | `${string}-${string}`, string | undefined>
