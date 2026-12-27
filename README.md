@@ -64,6 +64,7 @@ class Widget extends Shape<Props>("my-widget", ["is-active", "label"]) {
 - `Widget.fire()` fires every dependency in `dependencies` (anything `Fireable`) and then calls `customElements.define(tagName, Widget)`. Safe to call more than once — later calls are no-ops.
 - Each instance has a stable `componentId`, prefixed with `tagName`.
 - An invalid attribute name throws `KhnumError` immediately, at `Shape()` call time.
+- An attribute name becomes a property and replaces any element member with the same name, such as `title`, `id`, `hidden`, `style`, `aria-label` (as `ariaLabel`) or `is-connected`. This is deliberate, so you must handle the result: `is-connected` makes the connection check read the property (`render<Prop>()` then runs only for a truthy value), and setting `title` as a property no longer sets the native attribute, so it shows no tooltip (markup `title="..."` still does). Prefer a name that does not clash, such as `heading`.
 
 ### `mold(target, propsOrChild?, ...children)`
 
