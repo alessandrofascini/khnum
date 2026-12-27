@@ -59,6 +59,22 @@ describe("mold", () => {
     expect(el.style.backgroundColor).toBe("");
   });
 
+  it("applies a camelCase style name (issue #6)", () => {
+    const el = mold("div", {style: {backgroundColor: "red"}});
+    expect(el.style.backgroundColor).toBe("red");
+  });
+
+  it("applies a kebab-case style name and a custom property (issue #6)", () => {
+    const el = mold("div", {style: {"background-color": "red", "--gap": "4px"}});
+    expect(el.style.getPropertyValue("background-color")).toBe("red");
+    expect(el.style.getPropertyValue("--gap")).toBe("4px");
+  });
+
+  it("rejects a misspelled style name at compile time (issue #6)", () => {
+    // @ts-expect-error "backgroundColr" is not a CSS property name
+    mold("div", {style: {backgroundColr: "red"}});
+  });
+
   it("appends rest-arg children in order, skipping null/undefined", () => {
     const a = document.createElement("span");
     const b = document.createElement("em");
