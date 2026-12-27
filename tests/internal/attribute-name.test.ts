@@ -139,13 +139,21 @@ describe("AttributeName.propName / .attributeName", () => {
     expect(new AttributeName("-active").propName).toBe("active");
   });
 
-  it("only lowercases the first letter of a leading acronym, not the whole run (documented current behavior)", () => {
-    // attributeName is derived from propName, not from raw input directly (matching how
-    // shape.ts always composes these: camelCase first, then kebab). toPropName("XMLParser")
-    // only lowercases the very first character -> "xMLParser"; toAttrName then finds a
-    // single lower-to-upper transition (x -> M) and splits there, leaving the rest of the
-    // acronym fused to what follows instead of hyphenating each capital individually.
+  it("only lowercases the first letter of a leading acronym, and hyphenates each capital after it", () => {
+    // propName keeps the acronym's capitals: "XMLParser" -> "xMLParser". attributeName puts a
+    // hyphen before every capital, as the DOM dataset rule does: "x-m-l-parser".
     expect(new AttributeName("XMLParser").propName).toBe("xMLParser");
-    expect(new AttributeName("XMLParser").attributeName).toBe("x-mlparser");
+    expect(new AttributeName("XMLParser").attributeName).toBe("x-m-l-parser");
+  });
+
+  it("maps consecutive capitals to one hyphen each, and round-trips a kebab-case name", () => {
+    // Issue #8: "grid-x-y" must map to gridXY and back to grid-x-y, not grid-xy.
+    expect(new AttributeName("grid-x-y").propName).toBe("gridXY");
+    expect(new AttributeName("gridXY").attributeName).toBe("grid-x-y");
+    expect(new AttributeName("grid-xy").propName).toBe("gridXy");
+    expect(new AttributeName("grid-xy").attributeName).toBe("grid-xy");
+    expect(new AttributeName(new AttributeName("grid-x-y").propName).attributeName).toBe(
+      "grid-x-y",
+    );
   });
 });
