@@ -38,9 +38,11 @@ document.body.append(mold(HelloWorld, {label: "Khnum"}));
 The base custom element class every component ultimately extends. Plain `HTMLElement`, plus:
 
 - `render()` — called from `connectedCallback()`. Throws by default; override it.
-- `beforeDisconnect(cleanup)` — registers a `() => void` to run once, the next time the element disconnects (and only then — reconnecting afterwards does not re-run it).
+- `beforeDisconnect(cleanup)` — registers a `() => void` to run once, the next time the element disconnects (and only then — reconnecting afterwards does not re-run it). A cleanup must not throw: an exception stops the loop, the array is not reset, and the next disconnect runs every cleanup again from the start, including ones that already ran, so catch errors inside the cleanup.
 - `addEventListener(type, listener, options?, target?)` — overridden to auto-register its own removal via `beforeDisconnect`, so listeners never leak. Pass `target` to attach the listener to some other `EventTarget` (e.g. `window`) while still cleaning it up when _this_ element disconnects.
 - `removeEventListener(type, listener, options?, target?)` — same signature, for removing a listener manually ahead of disconnect.
+
+For which element should own a listener, and how to react to child components, see [USAGE.md](USAGE.md). For a `render<PropName>()` that updates a part of the element, see [Rendering a part that updates](USAGE.md#rendering-a-part-that-updates).
 
 ### `Shape(tagName, attributeNames?, dependencies?)`
 
@@ -59,7 +61,7 @@ class Widget extends Shape<Props>("my-widget", ["is-active", "label"]) {
 }
 ```
 
-- Each name in `attributeNames` (kebab-case or camelCase, e.g. `"is-active"` or `"isActive"`) becomes a reactive `string | null` property. Setting the property, or its backing attribute, calls `render<PropName>()` (if defined) whenever the element is connected.
+- Each name in `attributeNames` (kebab-case or camelCase, e.g. `"is-active"` or `"isActive"`) becomes a reactive `string | null` property. Setting the property, or its backing attribute, calls `render<PropName>()` (if defined) whenever the element is connected. khnum stores each value in a field named `_<PropName>`, so do not declare fields with that prefix (see [USAGE.md](USAGE.md#naming-your-fields)). A hyphen before a digit is dropped: `"item-2"` becomes the property and attribute `item2`. Write the name without the hyphen (`"item2"`), or use a word (`"item-two"`).
 - `Widget.tagName` / `Widget.observedAttributes` / `Widget.attributeNames` are exposed as statics.
 - `Widget.fire()` fires every dependency in `dependencies` (anything `Fireable`) and then calls `customElements.define(tagName, Widget)`. Safe to call more than once — later calls are no-ops.
 - Each instance has a stable `componentId`, prefixed with `tagName`.
