@@ -94,6 +94,30 @@ class Feed extends Shape("x-feed") {
 Feed.fire();
 ```
 
+## Naming your fields
+
+For each attribute, khnum stores its value in a field named `_<PropName>` on the element. A field you declare with the same name shares that storage, and TypeScript does not report it:
+
+```js
+class Badge extends Shape("x-badge", ["label"]) {
+  _label = mold("span"); // collides with the stored value of `label`
+  render() {
+    this.replaceChildren(this._label);
+  }
+}
+```
+
+Avoid the `_<PropName>` prefix for your own fields. For elements, use a suffix that says what the field is, such as `labelEl`:
+
+```js
+class Badge extends Shape("x-badge", ["label"]) {
+  labelEl = mold("span");
+  render() {
+    this.replaceChildren(this.labelEl);
+  }
+}
+```
+
 ## Why a shared function behaves differently
 
 The DOM keeps one listener per function and event on a target, and it removes a listener by that function. When two components add the same function to `document`, the DOM keeps one listener. If one component removes it, the other component stops receiving the event, with no error.
