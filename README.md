@@ -99,7 +99,7 @@ Widget.fire();
 - `.attributeNames(...names)` / `.dependencies(...deps)` — add more of each; both dedupe.
 - `.build()` — snapshots the current configuration into a `Container` `Vessel` and returns it. Later calls on the same `Ennead` do not affect an already-built `Container`.
 
-The built container's `render()` creates one fresh child instance per used component per render, forwarding each of the container's own matching properties down as an attribute (skipping `null` ones). Its `attributeChangedCallback` fans every attribute change out to each current child node.
+The built container's `render()` creates one fresh child instance per used component per render, forwarding each of the container's own matching properties down as an attribute (skipping `null` ones). Every later change of a property or its attribute is forwarded to each current child that declares it, as an attribute of that child (removed when the value is `null`).
 
 ### Events: `EventDecorator`, `ChangedEvent`, `DtoEvent`
 

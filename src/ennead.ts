@@ -1,5 +1,6 @@
 import {AttributeName} from "@/internal/attribute-name";
 import {Shape, type AttributeMap, type Fireable, type Vessel} from "@/shape";
+import {toRenderMethodName} from "@/utils";
 
 type AnyVessel = Vessel<AttributeMap>;
 
@@ -61,25 +62,30 @@ export class Ennead {
         this.replaceChildren.apply(this, children);
       }
 
-      attributeChangedCallback(
-        name: string,
-        oldValue: string | null,
-        newValue: string | null,
-      ): void {
-        for (const node of this.childNodes) {
-          (
-            node as ChildNode & {
-              attributeChangedCallback?: (n: string, o: string | null, v: string | null) => void;
-            }
-          ).attributeChangedCallback?.(name, oldValue, newValue);
-        }
-      }
-
       static fire(): void {
         if (customElements.get(tagName)) return;
         for (const dep of dependencies) dep.fire();
         customElements.define(tagName, this);
       }
+    }
+
+    // One render<Prop>() per attribute, called by Shape's setter when the container's
+    // property or attribute changes. It copies the value to each child that declares the
+    // attribute, through the child's own attribute, so the child's setter runs too.
+    for (const attr of attributeNames) {
+      const {attributeName, propName} = new AttributeName(attr);
+      Object.defineProperty(Container.prototype, toRenderMethodName(propName), {
+        configurable: true,
+        value(this: HTMLElement): void {
+          const value = (this as unknown as Record<string, string | null>)[propName];
+          for (const child of this.children) {
+            const names = (child.constructor as AnyVessel).attributeNames;
+            if (!names?.includes(attributeName)) continue;
+            if (value == null) child.removeAttribute(attributeName);
+            else child.setAttribute(attributeName, value);
+          }
+        },
+      });
     }
 
     return Container as unknown as AnyVessel;

@@ -160,6 +160,30 @@ Tag.fire();
 
 In both, `render()` inserts the element, and later changes update the same element. Use `?? ""`: `replaceChildren(null)` writes the text `"null"`.
 
+## Passing attributes through a container
+
+An `Ennead` container forwards its own attributes and properties to each child that declares them. A change to the container's `label` (attribute or property) is copied to every child with a `label` attribute:
+
+```js
+class Child extends Shape("x-child", ["label"]) {
+  render(): void {
+    this.textContent = this.label ?? "";
+  }
+  renderLabel(): void {
+    this.render();
+  }
+}
+Child.fire();
+const Box = new Ennead("x-box").use(Child).build();
+Box.fire();
+
+const box = new Box();
+document.body.append(box);
+box.label = "hi"; // the child gets label="hi" and renderLabel() runs
+```
+
+If two children declare the same attribute, both receive it. The container does not choose between them, so give a child a different attribute name when it should not share a value.
+
 ## Why a shared function behaves differently
 
 The DOM keeps one listener per function and event on a target, and it removes a listener by that function. When two components add the same function to `document`, the DOM keeps one listener. If one component removes it, the other component stops receiving the event, with no error.

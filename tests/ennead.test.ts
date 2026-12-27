@@ -1,5 +1,6 @@
 import {describe, expect, it, vi} from "vitest";
 import {Ennead} from "../src/ennead";
+import {mold} from "../src/mold";
 import {Shape} from "../src/shape";
 
 type ChildProps = {label: string | null};
@@ -97,6 +98,72 @@ describe("Ennead", () => {
     expect(calls).toEqual([["label", null, "hi"]]);
 
     el.remove();
+  });
+
+  it("passes one container attribute to two children that declare it, and not to a child that does not", () => {
+    class A extends Shape<ChildProps>("ennead-two-a", ["label"]) {
+      declare text?: HTMLElement;
+      render(): void {
+        this.replaceChildren(this.renderLabel());
+      }
+      renderLabel(): HTMLElement {
+        this.text ??= document.createElement("b");
+        this.text.textContent = `a:${this.label ?? "none"}`;
+        return this.text;
+      }
+    }
+    class B extends Shape<ChildProps>("ennead-two-b", ["label"]) {
+      declare text?: HTMLElement;
+      render(): void {
+        this.replaceChildren(this.renderLabel());
+      }
+      renderLabel(): HTMLElement {
+        this.text ??= document.createElement("b");
+        this.text.textContent = `b:${this.label ?? "none"}`;
+        return this.text;
+      }
+    }
+    class C extends Shape<{other: string | null}>("ennead-two-c", ["other"]) {
+      render(): void {
+        this.textContent = "c";
+      }
+    }
+    const Widget = new Ennead("ennead-two").use(A).use(B).use(C).build();
+    Widget.fire();
+
+    const el = new Widget();
+    document.body.append(el);
+    const [a, b, c] = [...el.children] as HTMLElement[];
+
+    el.setAttribute("label", "one");
+    expect(a?.textContent).toBe("a:one");
+    expect(b?.textContent).toBe("b:one");
+    expect(c?.hasAttribute("label")).toBe(false);
+
+    el.label = "two";
+    expect(a?.textContent).toBe("a:two");
+    expect(b?.textContent).toBe("b:two");
+
+    el.remove();
+  });
+
+  it("forwards an attribute from mold() and from markup to the children", () => {
+    class Child extends Shape<ChildProps>("ennead-attr-child", ["label"]) {
+      render(): void {}
+    }
+    const Widget = new Ennead("ennead-attr").use(Child).build();
+    Widget.fire();
+
+    const molded = mold(Widget, {label: "hi"});
+    document.body.append(molded);
+    expect(molded.children[0]?.getAttribute("label")).toBe("hi");
+
+    document.body.insertAdjacentHTML("beforeend", '<ennead-attr label="hi"></ennead-attr>');
+    const parsed = document.body.lastElementChild!;
+    expect(parsed.children[0]?.getAttribute("label")).toBe("hi");
+
+    molded.remove();
+    parsed.remove();
   });
 
   it("build() snapshots the current configuration -- later .use() calls do not affect an already-built Container", () => {
