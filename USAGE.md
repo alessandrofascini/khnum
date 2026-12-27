@@ -118,6 +118,48 @@ class Badge extends Shape("x-badge", ["label"]) {
 }
 ```
 
+## Rendering a part that updates
+
+`render<PropName>()` runs when a property changes, and that can happen before `render()` has built the DOM. This happens when the element comes from markup, because the attributes are set before `connectedCallback`. So `render<PropName>()` must find or create the element it updates, and must not assume `render()` has already run.
+
+Keep the element in a variable:
+
+```js
+class Tag extends Shape("x-tag", ["label"]) {
+  declare text?: HTMLElement;
+
+  render() {
+    this.replaceChildren(this.renderLabel());
+  }
+
+  renderLabel() {
+    this.text ??= mold("b");
+    this.text.textContent = this.label ?? "";
+    return this.text;
+  }
+}
+Tag.fire();
+```
+
+Or find it in the element with a unique id:
+
+```js
+class Tag extends Shape("x-tag", ["label"]) {
+  render() {
+    this.replaceChildren(this.renderLabel());
+  }
+
+  renderLabel() {
+    const el = this.querySelector(":scope > #label") ?? mold("b", {id: "label"});
+    el.replaceChildren(this.label ?? "");
+    return el;
+  }
+}
+Tag.fire();
+```
+
+In both, `render()` inserts the element, and later changes update the same element. Use `?? ""`: `replaceChildren(null)` writes the text `"null"`.
+
 ## Why a shared function behaves differently
 
 The DOM keeps one listener per function and event on a target, and it removes a listener by that function. When two components add the same function to `document`, the DOM keeps one listener. If one component removes it, the other component stops receiving the event, with no error.
