@@ -32,6 +32,18 @@ export class Clay extends HTMLElement {
     (this.#cleanups ??= []).push(cleanup);
   }
 
+  override addEventListener<K extends keyof HTMLElementEventMap>(
+    type: K,
+    listener: (event: HTMLElementEventMap[K]) => void,
+    options?: boolean | AddEventListenerOptions,
+    target?: undefined,
+  ): void;
+  override addEventListener(
+    type: string,
+    listener: EventListenerOrEventListenerObject,
+    options?: boolean | AddEventListenerOptions,
+    target?: EventTarget,
+  ): void;
   override addEventListener(
     type: string,
     listener: EventListenerOrEventListenerObject,
@@ -47,6 +59,18 @@ export class Clay extends HTMLElement {
     }
   }
 
+  override removeEventListener<K extends keyof HTMLElementEventMap>(
+    type: K,
+    listener: (event: HTMLElementEventMap[K]) => void,
+    options?: boolean | AddEventListenerOptions,
+    target?: undefined,
+  ): void;
+  override removeEventListener(
+    type: string,
+    listener: EventListenerOrEventListenerObject,
+    options?: boolean | AddEventListenerOptions,
+    target?: EventTarget,
+  ): void;
   override removeEventListener(
     type: string,
     listener: EventListenerOrEventListenerObject,
