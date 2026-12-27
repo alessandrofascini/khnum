@@ -39,7 +39,7 @@ The base custom element class every component ultimately extends. Plain `HTMLEle
 
 - `render()` — called from `connectedCallback()`. Throws by default; override it.
 - `beforeDisconnect(cleanup)` — registers a `() => void` to run once, the next time the element disconnects (and only then — reconnecting afterwards does not re-run it). A cleanup must not throw: an exception stops the loop, the array is not reset, and the next disconnect runs every cleanup again from the start, including ones that already ran, so catch errors inside the cleanup.
-- `addEventListener(type, listener, options?, target?)` — overridden to auto-register its own removal via `beforeDisconnect`, so listeners never leak. Pass `target` to attach the listener to some other `EventTarget` (e.g. `window`) while still cleaning it up when _this_ element disconnects.
+- `addEventListener(type, listener, options?, target?)` — overridden to auto-register its own removal via `beforeDisconnect`, so listeners never leak. Pass `target` to attach the listener to some other `EventTarget` (e.g. `window`) while still cleaning it up when _this_ element disconnects. Use a separate function per instance for listeners on a shared target.
 - `removeEventListener(type, listener, options?, target?)` — same signature, for removing a listener manually ahead of disconnect.
 
 For which element should own a listener, and how to react to child components, see [USAGE.md](USAGE.md). For a `render<PropName>()` that updates a part of the element, see [Rendering a part that updates](USAGE.md#rendering-a-part-that-updates).
