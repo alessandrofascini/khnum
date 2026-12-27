@@ -6,7 +6,7 @@ type AnyVessel = Vessel<AttributeMap>;
 /** Fluent builder that composes several vessels into one container custom element. */
 export class Ennead {
   #tagName: string;
-  #components = new Set<AnyVessel>();
+  #components = new Set<Vessel>();
   #attributeNames = new Set<string>();
   #dependencies = new Set<Fireable>();
 
@@ -24,7 +24,7 @@ export class Ennead {
     return this;
   }
 
-  use(...components: AnyVessel[]): this {
+  use(...components: Vessel[]): this {
     for (const component of components) {
       this.#components.add(component);
       for (const attr of component.attributeNames) this.#attributeNames.add(attr);

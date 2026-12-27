@@ -1,17 +1,8 @@
 import {describe, expect, it, vi} from "vitest";
 import {Ennead} from "../src/ennead";
-import {Shape, type AttributeMap, type Vessel} from "../src/shape";
+import {Shape} from "../src/shape";
 
-// A real component is authored with its own narrow Props type (methods like render() would
-// conflict with AttributeMap's blanket `[x: string]: string | null` index signature). .use()
-// is typed to take Vessel<AttributeMap> though, so passing a real component through it needs
-// the same type-erasing cast ennead.ts itself uses on its own Container (`as unknown as
-// AnyVessel`) -- there's no way around it while keeping a normally-typed component.
 type ChildProps = {label: string | null};
-
-function asAnyVessel(vessel: Vessel<ChildProps>): Vessel<AttributeMap> {
-  return vessel as unknown as Vessel<AttributeMap>;
-}
 
 describe("Ennead", () => {
   it("dedupes attributeNames added via .attributeNames()", () => {
@@ -39,7 +30,7 @@ describe("Ennead", () => {
     class Child extends Shape<ChildProps>("ennead-use-child", ["label"]) {
       render(): void {}
     }
-    const Widget = new Ennead("ennead-use").use(asAnyVessel(Child)).build();
+    const Widget = new Ennead("ennead-use").use(Child).build();
     expect(Widget.attributeNames).toEqual(["label"]);
 
     Widget.fire();
@@ -52,7 +43,7 @@ describe("Ennead", () => {
         this.textContent = this.label ?? "";
       }
     }
-    const Widget = new Ennead("ennead-render").use(asAnyVessel(Child)).build();
+    const Widget = new Ennead("ennead-render").use(Child).build();
     Widget.fire();
 
     const el = new Widget();
@@ -72,7 +63,7 @@ describe("Ennead", () => {
     class Child extends Shape<ChildProps>("ennead-null-child", ["label"]) {
       render(): void {}
     }
-    const Widget = new Ennead("ennead-null").use(asAnyVessel(Child)).build();
+    const Widget = new Ennead("ennead-null").use(Child).build();
     Widget.fire();
 
     const el = new Widget();
@@ -95,7 +86,7 @@ describe("Ennead", () => {
         super.attributeChangedCallback(name, oldValue, newValue);
       }
     }
-    const Widget = new Ennead("ennead-fanout").use(asAnyVessel(Child)).build();
+    const Widget = new Ennead("ennead-fanout").use(Child).build();
     Widget.fire();
 
     const el = new Widget();
@@ -114,7 +105,7 @@ describe("Ennead", () => {
     }
     const builder = new Ennead("ennead-snapshot");
     const Widget = builder.build();
-    builder.use(asAnyVessel(Child));
+    builder.use(Child);
     expect(Widget.attributeNames).toEqual([]);
   });
 });

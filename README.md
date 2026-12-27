@@ -92,13 +92,11 @@ const Widget = new Ennead("my-container")
 Widget.fire();
 ```
 
-- `.use(...components)` — adds each `Vessel<AttributeMap>` as a child to render, merging in its `attributeNames` and registering it as a dependency of the container.
+- `.use(...components)` — adds each `Vessel` as a child to render, merging in its `attributeNames` and registering it as a dependency of the container.
 - `.attributeNames(...names)` / `.dependencies(...deps)` — add more of each; both dedupe.
 - `.build()` — snapshots the current configuration into a `Container` `Vessel` and returns it. Later calls on the same `Ennead` do not affect an already-built `Container`.
 
 The built container's `render()` creates one fresh child instance per used component per render, forwarding each of the container's own matching properties down as an attribute (skipping `null` ones). Its `attributeChangedCallback` fans every attribute change out to each current child node.
-
-Because `.use()` is typed to take `Vessel<AttributeMap>`, passing a normally-typed component needs a type-erasing cast — see `asAnyVessel` in [tests/ennead.test.ts](tests/ennead.test.ts) for the pattern.
 
 ### Events: `EventDecorator`, `ChangedEvent`, `DtoEvent`
 
