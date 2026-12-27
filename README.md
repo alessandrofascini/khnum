@@ -42,6 +42,8 @@ The base custom element class every component ultimately extends. Plain `HTMLEle
 - `addEventListener(type, listener, options?, target?)` — overridden to auto-register its own removal via `beforeDisconnect`, so listeners never leak. Pass `target` to attach the listener to some other `EventTarget` (e.g. `window`) while still cleaning it up when _this_ element disconnects.
 - `removeEventListener(type, listener, options?, target?)` — same signature, for removing a listener manually ahead of disconnect.
 
+For which element should own a listener, and how to react to child components, see [USAGE.md](USAGE.md).
+
 ### `Shape(tagName, attributeNames?, dependencies?)`
 
 Shapes `Clay` into a `Vessel`: a custom element class with attribute-backed reactive properties.
