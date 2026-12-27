@@ -72,6 +72,28 @@ wrapper.append(new Form());
 document.body.append(wrapper);
 ```
 
+## Cleanups must not throw
+
+A cleanup registered with `beforeDisconnect`, or a listener removal that `addEventListener` registers for you, runs in a loop when the element disconnects. If one cleanup throws, the loop stops, so the cleanups after it do not run. The array is not reset, so the next disconnect runs the earlier cleanups again.
+
+Catch errors inside your cleanup, because the library does not catch them for you:
+
+```js
+class Feed extends Shape("x-feed") {
+  render() {
+    const socket = new WebSocket("wss://example.com/feed");
+    this.beforeDisconnect(() => {
+      try {
+        socket.close();
+      } catch (error) {
+        console.error("x-feed cleanup failed", error);
+      }
+    });
+  }
+}
+Feed.fire();
+```
+
 ## Why a shared function behaves differently
 
 The DOM keeps one listener per function and event on a target, and it removes a listener by that function. When two components add the same function to `document`, the DOM keeps one listener. If one component removes it, the other component stops receiving the event, with no error.
