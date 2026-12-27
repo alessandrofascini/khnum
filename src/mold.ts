@@ -9,7 +9,7 @@ type MoldTarget<T extends HTMLElement> = string | (new () => T);
 function applyAttributes(el: HTMLElement, props: MoldAttributes): void {
   const styleStr = "style";
   for (const name in props) {
-    if (name === styleStr) continue;
+    if (name === styleStr || props[name] == null) continue;
     el.setAttribute(name, String(props[name]));
   }
   const style = props.style;
