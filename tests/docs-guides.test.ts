@@ -192,6 +192,28 @@ describe("docs: Clay", () => {
     expect(onClick).toHaveBeenCalledTimes(1);
   });
 
+  it("keeps an on* handler across a move, but drops an addEventListener listener added from outside", async () => {
+    const {Clay} = await import("../src/clay");
+    class Mover extends Clay {
+      render(): void {}
+    }
+    customElements.define("docs-clay-mover", Mover);
+    const el = new Mover();
+    const onProperty = vi.fn();
+    const onListener = vi.fn();
+    el.onclick = onProperty;
+    el.addEventListener("click", onListener);
+    document.body.append(el);
+    el.dispatchEvent(new Event("click"));
+    expect(onProperty).toHaveBeenCalledTimes(1);
+    expect(onListener).toHaveBeenCalledTimes(1);
+    el.remove();
+    document.body.append(el);
+    el.dispatchEvent(new Event("click"));
+    expect(onProperty).toHaveBeenCalledTimes(2);
+    expect(onListener).toHaveBeenCalledTimes(1);
+  });
+
   it("throws KhnumError from the default render()", async () => {
     const {Clay} = await import("../src/clay");
     const {KhnumError} = await import("../src/errors");

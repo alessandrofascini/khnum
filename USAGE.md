@@ -9,6 +9,22 @@ So a listener lives as long as the element it was added to:
 - A listener added to the component itself stays for the component's life, and `render()` adds it again after each reconnect.
 - A listener added to another element (a child, the page, or a `Shape` instance you created from outside) is dropped when that element moves.
 
+## Use addEventListener for handlers
+
+Add every handler with `addEventListener`. Do not assign an `on*` property such as `element.onclick`:
+
+```js
+// Use this
+this.addEventListener("click", () => this.count++);
+
+// Not this
+this.onclick = () => this.count++;
+```
+
+khnum removes `addEventListener` listeners when an element disconnects, and `render()` adds them again. khnum does not touch `on*` properties. So an `on*` handler survives a move, and an `addEventListener` listener on the same element does not. Using `addEventListener` alone keeps one rule for all handlers.
+
+If a handler must survive a move, do not rely on a listener from outside the component. Listen on an element the page owns (see Pattern 4), or add the listener again after the move.
+
 ## Pattern 1: listen on the element you own
 
 Add the listener to the component itself, usually in `render()`:
