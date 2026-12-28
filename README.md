@@ -51,17 +51,32 @@ For which element should own a listener, and how to react to child components, s
 Shapes `Clay` into a `Vessel`: a custom element class with attribute-backed reactive properties.
 
 ```ts
+import {Shape, mold} from "khnum";
+
 type Props = {isActive: string | null; label: string | null};
 
 class Widget extends Shape<Props>("my-widget", ["is-active", "label"]) {
+  labelEl = mold("span");
+
   render(): void {
-    /* initial render */
+    this.replaceChildren(this.labelEl);
+    this.renderLabel();
+    this.renderIsActive();
   }
+
+  renderLabel(): void {
+    this.labelEl.textContent = this.label ?? "";
+  }
+
   renderIsActive(): void {
-    /* called on change, once connected */
+    this.classList.toggle("active", this.isActive !== null);
   }
 }
+
+Widget.fire();
 ```
+
+Use it in markup: `<my-widget is-active label="Ready"></my-widget>`. `render()` builds the element once, when it connects. Each later change to `label` or `is-active` calls only its own `render<PropName>()`.
 
 - Each name in `attributeNames` (kebab-case or camelCase, e.g. `"is-active"` or `"isActive"`) becomes a reactive `string | null` property. Setting the property, or its backing attribute, calls `render<PropName>()` (if defined) whenever the element is connected. khnum stores each value in a field named `_<PropName>`, so do not declare fields with that prefix (see [USAGE.md](USAGE.md#naming-your-fields)). A hyphen before a digit is dropped: `"item-2"` becomes the property and attribute `item2`. Write the name without the hyphen (`"item2"`), or use a word (`"item-two"`).
 - `Widget.tagName` / `Widget.observedAttributes` / `Widget.attributeNames` are exposed as statics.
