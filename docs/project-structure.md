@@ -105,5 +105,36 @@ Use `dependencies` for children that a component renders itself. Do not use it t
 
 ## Enforcing the rules
 
-- Use path aliases such as `@/features/...`. To forbid imports of other features' internals, an ESLint rule such as `import/no-restricted-paths` can enforce the boundaries. This is not tested in the khnum repository, so check the plugin's documentation for your setup.
-- `tsc --noEmit` fails on an import that does not resolve, so a missing file fails before it reaches the browser. It does not enforce the boundaries between folders; that needs the ESLint rule above.
+Path aliases such as `@/features/...` make imports easier to read. An ESLint rule enforces the boundaries. The example below uses `import/no-restricted-paths` from `eslint-plugin-import` 2.32.0 with ESLint 9.39.5, and it was checked on a sample TypeScript project. It forbids two things: a feature importing another feature's internal files, and `shared/` importing from `features/`. Importing another feature through its `index.ts` stays allowed.
+
+```js
+// eslint.config.mjs
+import importPlugin from "eslint-plugin-import";
+
+export default [
+  {
+    files: ["src/**/*.ts"],
+    plugins: {import: importPlugin},
+    settings: {"import/resolver": {node: {extensions: [".ts"]}}},
+    rules: {
+      "import/no-restricted-paths": [
+        "error",
+        {
+          zones: [
+            {
+              target: "./src/features/auth",
+              from: "./src/features/products",
+              except: ["./index.ts"],
+            },
+            {target: "./src/shared", from: "./src/features"},
+          ],
+        },
+      ],
+    },
+  },
+];
+```
+
+Each zone is one pair of folders that must stay apart. The `except` paths are relative to the `from` folder, and they must use the same file extension as the project.
+
+`tsc --noEmit` fails on an import that does not resolve, so a missing file fails before it reaches the browser. It does not enforce the boundaries between folders. The ESLint rule does that.

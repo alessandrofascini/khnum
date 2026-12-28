@@ -1,4 +1,6 @@
-<img src="https://raw.githubusercontent.com/alessandrofascini/khnum/main/assets/logo.svg" alt="khnum" width="200" style="display: block; margin: 0 auto;">
+<p align="center">
+  <img src="https://raw.githubusercontent.com/alessandrofascini/khnum/main/assets/logo.svg" alt="khnum" width="200">
+</p>
 
 A lightweight library for creating web components easily.
 
