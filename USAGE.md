@@ -21,7 +21,7 @@ this.addEventListener("click", () => this.count++);
 this.onclick = () => this.count++;
 ```
 
-khnum removes `addEventListener` listeners when an element disconnects, and `render()` adds them again. khnum does not touch `on*` properties. So an `on*` handler survives a move, and an `addEventListener` listener on the same element does not. Using `addEventListener` alone keeps one rule for all handlers.
+khnum removes `addEventListener` listeners when an element disconnects, and `render()` adds them again. khnum does not touch `on*` properties: `disconnectedCallback` removes only the listeners that `addEventListener` recorded. So an `on*` handler stays on the element after a disconnect, and an `addEventListener` listener on the same element does not. Assigning an `on*` property again replaces the old handler, so setting it in `render()` does not stack handlers. Using `addEventListener` alone keeps one rule for all handlers.
 
 If a handler must survive a move, do not rely on a listener from outside the component. Listen on an element the page owns (see Pattern 4), or add the listener again after the move.
 
