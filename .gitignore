@@ -6,4 +6,5 @@ build/
 .env
 coverage/
 
-template/
+template/.claude/outputs/
+.claude/sweeps/
