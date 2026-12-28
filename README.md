@@ -134,6 +134,7 @@ The error type thrown for invalid input (e.g. a bad attribute name, an invalid `
 - [Composing components with Ennead](docs/ennead.md): containers, how values are passed to children, and registration order.
 - [Dispatching and listening to events](docs/events.md): defining events, bubbling, and reading payloads.
 - [Creating elements with mold, and writing a Clay component](docs/mold-and-clay.md): `mold` options, `Clay` lifecycle and listeners.
+- [Troubleshooting](docs/troubleshooting.md): common symptoms, their causes and fixes.
 - [Suggested project structure](docs/project-structure.md): how to organize an application that uses khnum.
 
 ## License
