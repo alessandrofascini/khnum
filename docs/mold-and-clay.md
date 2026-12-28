@@ -68,6 +68,8 @@ render(): void {
 
 The listener is removed on disconnect and added again on the next `render()`, so it is never added twice. For a listener on another target, such as `document`, see [USAGE.md](../USAGE.md#pattern-3-listen-on-document-or-window).
 
+Use `addEventListener` for every handler, not an `on*` property such as `this.onclick = ...`. khnum removes `addEventListener` listeners on disconnect but leaves `on*` properties alone, so the two behave differently when the element moves. See [USAGE.md](../USAGE.md#use-addeventlistener-for-handlers).
+
 ## Which to use
 
 - Use `mold` for plain elements, and for custom elements that already exist.
