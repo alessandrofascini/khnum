@@ -6,7 +6,7 @@ A lightweight library for creating web components easily.
 
 ## Status
 
-Version 1.0.0, available on npm as `khnum`.
+Version 1.1.0, available on npm as `khnum`.
 
 ## Install
 
