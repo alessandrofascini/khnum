@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.1.1
+
+No library code changed. The package is the same as 1.1.0, with more documentation.
+
+### Docs
+
+- `docs/`: guides for Shape, Ennead, events, mold and Clay, the project structure, and troubleshooting.
+- USAGE.md: use `addEventListener` for every handler, not an `on*` property, and what disconnect does to each.
+- README: a getter variant of the Shape example, and the status line for 1.1.0.
+- A logo mark in `assets/logo-mark.svg`, and the README logo is centered.
+
 ## 1.1.0
 
 ### Added
