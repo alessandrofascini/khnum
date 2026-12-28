@@ -128,6 +128,13 @@ The error type thrown for invalid input (e.g. a bad attribute name, an invalid `
 - `AttributeMap` — `Record<string, string | null>`, the widened prop shape `Ennead.use()` needs since it can't know each component's exact `TProps`.
 - `MoldAttributes` / `MoldChild` / `MoldStyle` — the prop/child/style shapes `mold()` accepts.
 
+## Guides
+
+- [Building components with Shape](docs/shape.md): attributes, `render<PropName>()`, cleanup, registration and types.
+- [Composing components with Ennead](docs/ennead.md): containers, how values are passed to children, and registration order.
+- [Dispatching and listening to events](docs/events.md): defining events, bubbling, and reading payloads.
+- [Suggested project structure](docs/project-structure.md): how to organize an application that uses khnum.
+
 ## License
 
 MIT

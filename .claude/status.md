@@ -2,9 +2,9 @@
 
 ## Current
 
-| Task                                                          | Stage                       | Mode     | Models                                                                       | Ultracode              | Updated    |
-| ------------------------------------------------------------- | --------------------------- | -------- | ---------------------------------------------------------------------------- | ---------------------- | ---------- |
-| Resolve issue #15: addEventListener loses the DOM event types | Stale: already fixed on main (16ab5c5), issue closed; awaiting your next task | ATTENDED | Tiered: cheap `claude-haiku-5-5` low; top `claude-haiku-5-5` high (user-set) | off (phrase not typed) | 2026-12-27 |
+| Task                                                                  | Stage                                | Mode                  | Models                                                                       | Ultracode              | Updated    |
+| --------------------------------------------------------------------- | ------------------------------------ | --------------------- | ---------------------------------------------------------------------------- | ---------------------- | ---------- |
+| Docs: Shape, Ennead and events guides (issue #15 done, see Decisions) | Build (docs written, checks pending) | AFK (from 2026-12-28) | Tiered: cheap `claude-haiku-5-5` low; top `claude-haiku-5-5` high (user-set) | off (phrase not typed) | 2026-12-27 |
 
 ## Worktrees
 
@@ -15,31 +15,35 @@ gitGraph
   commit id: "pending"
 ```
 
-| Worktree path                                | Branch | Task | Stage | Last commit                                                  | Next step                                                                           | Tier |
-| -------------------------------------------- | ------ | ---- | ----- | ------------------------------------------------------------ | ----------------------------------------------------------------------------------- | ---- |
+| Worktree path                                | Branch | Task | Stage            | Last commit                                                         | Next step                                | Tier |
+| -------------------------------------------- | ------ | ---- | ---------------- | ------------------------------------------------------------------- | ---------------------------------------- | ---- |
 | /home/fascio/projects/github/net-worth/khnum | main   | #15  | Stale (git wins) | 8240d49 Merge pull request #19 from alessandrofascini/release/1.1.0 | none for #15; waiting for your next task | top  |
 
 ## Tasks
 
-| #   | Task                                                                                                    | File or symbol                                           | Check                                                                    | Tier                         | State                       |
-| --- | ------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------------ | ---------------------------- | --------------------------- |
+| #   | Task                                                                                                    | File or symbol                                           | Check                                                                    | Tier                         | State                                                              |
+| --- | ------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------------ | ---------------------------- | ------------------------------------------------------------------ |
 | 1   | Keep the typed overloads for `addEventListener` and `removeEventListener` (already in the working tree) | `src/clay.ts`: `addEventListener`, `removeEventListener` | Issue repro compiles on `typecheck`; `npm test` passes                   | cheap (apply) / top (review) | done on main in 16ab5c5 (verified 2026-12-28: tree clean, no diff) |
-| 2   | Add a type-level regression test for the issue #15 repro                                                | new file under `tests/`                                  | Fault: remove the overloads, show the `TS2339` error; restore, show pass | cheap                        | done on main: `tests/types/clay-events.test.ts` (16ab5c5) |
-| 3   | Keep the `src/mold.ts` edits out of this change (they are not part of #15)                              | `src/mold.ts`                                            | none                                                                     | none                         | excluded, needs your call   |
-| 4   | Commit to the task branch; no push, no PR                                                               | git                                                      | `npm run typecheck`, `npm test`, `npm run format:check`, `npm run build` | top                          | todo                        |
+| 2   | Add a type-level regression test for the issue #15 repro                                                | new file under `tests/`                                  | Fault: remove the overloads, show the `TS2339` error; restore, show pass | cheap                        | done on main: `tests/types/clay-events.test.ts` (16ab5c5)          |
+| 3   | Keep the `src/mold.ts` edits out of this change (they are not part of #15)                              | `src/mold.ts`                                            | none                                                                     | none                         | excluded, needs your call                                          |
+| 4   | Commit to the task branch; no push, no PR                                                               | git                                                      | `npm run typecheck`, `npm test`, `npm run format:check`, `npm run build` | top                          | todo                                                               |
 
 ## Decisions
 
-| Date       | Decision                                           | Reason                                                                             | By                    |
-| ---------- | -------------------------------------------------- | ---------------------------------------------------------------------------------- | --------------------- |
-| 2026-12-27 | Task is issue #15                                  | You chose it; it is the only open issue with a local patch in the tree             | user                  |
-| 2026-12-27 | ATTENDED mode                                      | Your answer                                                                        | user                  |
-| 2026-12-27 | Tiered models, top tier `claude-haiku-5-5` at high | Your answer. The brief default is `claude-opus-5-5`; you named haiku, so I used it | user                  |
-| 2026-12-27 | Ultracode stays off                                | You answered Yes, but the phrase was not in your reply                             | user                  |
-| 2026-12-27 | No attribution lines in commits                    | Your answer                                                                        | user                  |
-| 2026-12-27 | No push, no PR, no merge                           | Hard limits, and no instruction to push                                            | brief §14             |
-| 2026-12-27 | `src/mold.ts` edits are out of scope for #15       | Not related to the issue; the brief says to finish one task first                  | pending your approval |
-| 2026-12-27 | No maps created                                    | One small change; no areas to map yet                                              | pending your approval |
+| Date       | Decision                                                     | Reason                                                                             | By                    |
+| ---------- | ------------------------------------------------------------ | ---------------------------------------------------------------------------------- | --------------------- |
+| 2026-12-27 | Task is issue #15                                            | You chose it; it is the only open issue with a local patch in the tree             | user                  |
+| 2026-12-27 | ATTENDED mode                                                | Your answer                                                                        | user                  |
+| 2026-12-28 | AFK mode from the user's "AFK" message                       | Switched mid-task; take the recommended option at each gate                        | user                  |
+| 2026-12-28 | Guides in `docs/` as task guides, README keeps the reference | README already documents the API; guides avoid repeating it                        | AFK                   |
+| 2026-12-28 | Guides stay on branch `docs/project-structure`               | Same docs series; no new branch                                                    | AFK                   |
+| 2026-12-28 | `tests/docs-guides.test.ts` checks the guides' claims        | The guides state behavior; a test keeps them honest                                | AFK                   |
+| 2026-12-27 | Tiered models, top tier `claude-haiku-5-5` at high           | Your answer. The brief default is `claude-opus-5-5`; you named haiku, so I used it | user                  |
+| 2026-12-27 | Ultracode stays off                                          | You answered Yes, but the phrase was not in your reply                             | user                  |
+| 2026-12-27 | No attribution lines in commits                              | Your answer                                                                        | user                  |
+| 2026-12-27 | No push, no PR, no merge                                     | Hard limits, and no instruction to push                                            | brief §14             |
+| 2026-12-27 | `src/mold.ts` edits are out of scope for #15                 | Not related to the issue; the brief says to finish one task first                  | pending your approval |
+| 2026-12-27 | No maps created                                              | One small change; no areas to map yet                                              | pending your approval |
 
 ## Gate outline
 
