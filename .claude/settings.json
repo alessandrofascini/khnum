@@ -1,0 +1,6 @@
+{
+  "enabledPlugins": {
+    "code-review@claude-plugins-official": true,
+    "engineering@knowledge-work-plugins": true
+  }
+}
