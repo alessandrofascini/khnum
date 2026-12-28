@@ -105,5 +105,5 @@ Use `dependencies` for children that a component renders itself. Do not use it t
 
 ## Enforcing the rules
 
-- Use path aliases such as `@/features/...` and forbid imports of other features' internals with an ESLint rule (`import/no-restricted-paths` or a similar plugin).
-- Check the rules in the build with `tsc --noEmit`, so a broken import fails before it reaches the browser.
+- Use path aliases such as `@/features/...`. To forbid imports of other features' internals, an ESLint rule such as `import/no-restricted-paths` can enforce the boundaries. This is not tested in the khnum repository, so check the plugin's documentation for your setup.
+- `tsc --noEmit` fails on an import that does not resolve, so a missing file fails before it reaches the browser. It does not enforce the boundaries between folders; that needs the ESLint rule above.
