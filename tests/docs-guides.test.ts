@@ -238,3 +238,41 @@ describe("docs: README Widget example", () => {
     document.body.innerHTML = "";
   });
 });
+
+describe("docs: README Widget getter variant", () => {
+  it("finds the label element with a getter and does not create a second one", async () => {
+    const {mold} = await import("../src/mold");
+    type Props = {isActive: string | null; label: string | null};
+
+    class Badge extends Shape<Props>("readme-badge", ["is-active", "label"]) {
+      get labelEl(): HTMLElement {
+        return this.querySelector(":scope > span") ?? mold("span");
+      }
+
+      render(): void {
+        this.replaceChildren(this.labelEl);
+        this.renderLabel();
+        this.renderIsActive();
+      }
+
+      renderLabel(): void {
+        this.labelEl.textContent = this.label ?? "";
+      }
+
+      renderIsActive(): void {
+        this.classList.toggle("active", this.isActive !== null);
+      }
+    }
+    Badge.fire();
+
+    document.body.innerHTML = '<readme-badge is-active label="Ready"></readme-badge>';
+    const el = document.querySelector("readme-badge") as Badge;
+    expect(el.textContent).toBe("Ready");
+    expect(el.querySelectorAll("span").length).toBe(1);
+
+    el.label = "Done";
+    expect(el.textContent).toBe("Done");
+    expect(el.querySelectorAll("span").length).toBe(1);
+    document.body.innerHTML = "";
+  });
+});
