@@ -200,3 +200,41 @@ describe("docs: Clay", () => {
     expect(() => new Bare().render()).toThrow(KhnumError);
   });
 });
+
+describe("docs: README Widget example", () => {
+  it("renders the label and toggles the active class from the attributes", async () => {
+    const {mold} = await import("../src/mold");
+    type Props = {isActive: string | null; label: string | null};
+
+    class Widget extends Shape<Props>("readme-widget", ["is-active", "label"]) {
+      labelEl = mold("span");
+
+      render(): void {
+        this.replaceChildren(this.labelEl);
+        this.renderLabel();
+        this.renderIsActive();
+      }
+
+      renderLabel(): void {
+        this.labelEl.textContent = this.label ?? "";
+      }
+
+      renderIsActive(): void {
+        this.classList.toggle("active", this.isActive !== null);
+      }
+    }
+    Widget.fire();
+
+    document.body.innerHTML = '<readme-widget is-active label="Ready"></readme-widget>';
+    const el = document.querySelector("readme-widget") as Widget;
+    expect(el.textContent).toBe("Ready");
+    expect(el.classList.contains("active")).toBe(true);
+
+    el.removeAttribute("is-active");
+    expect(el.classList.contains("active")).toBe(false);
+
+    el.label = "Done";
+    expect(el.textContent).toBe("Done");
+    document.body.innerHTML = "";
+  });
+});
