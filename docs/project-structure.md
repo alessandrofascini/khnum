@@ -52,7 +52,7 @@ Many frontend guides use this layout. Here is how its parts map to khnum:
 
 **Features do not import each other.** If two features need the same code, move that code to `shared/`. A feature that needs data from another feature should go through that feature's `index.ts`, and only for a stable export.
 
-**Register each component once.** Call `fire()` in `app/main.ts`, not in the file that defines the component. Defining a component in a file and registering it in another file makes the registration order easy to miss. Calling `fire()` again for the same class is safe, because it does nothing once the tag is registered. The risk is two different classes with the same tag: the second `fire()` returns without an error, and the second class is never registered. Give each tag one class, and keep the tag names unique across the app.
+**Register each component once.** Call `fire()` on the root components in `app/main.ts`. Declare each child component in its parent's `dependencies` argument (see [Registering child components](#registering-child-components)), so that `fire()` registers it first. Do not call `fire()` on a child in another file, because the order is then easy to miss. Calling `fire()` again for the same class is safe, because it does nothing once the tag is registered. The risk is two different classes with the same tag: the second `fire()` returns without an error, and the second class is never registered. Give each tag one class, and keep the tag names unique across the app.
 
 **Keep the element's state in the component.** A component owns the fields it renders. Use a suffix such as `labelEl` for element fields, and avoid the `_<PropName>` prefix, which khnum uses for attribute storage. See [USAGE.md](../USAGE.md).
 
@@ -61,6 +61,42 @@ Many frontend guides use this layout. Here is how its parts map to khnum:
 **Put tests next to the code they cover.** For example, `features/auth/components/login-form.test.ts` sits next to the component.
 
 **Start small.** Begin with `components/`, `services/` and `shared/utils/`. Add other folders when the code needs them.
+
+## Registering child components
+
+`Shape` takes an optional third argument, `dependencies`: a list of components, or any other object with a `fire()` method. When you call `fire()` on a component, khnum first calls `fire()` on each dependency, and then registers the component. It does this only on the first call, so a second `fire()` does nothing.
+
+Pass the children that a component uses as its dependencies:
+
+```ts
+import {Shape} from "khnum";
+import {CardHeader} from "../components/card-header";
+import {CardFooter} from "../components/card-footer";
+
+export class Card extends Shape("x-card", ["title"], [CardHeader, CardFooter]) {
+  render(): void {
+    this.replaceChildren(new CardHeader(), new CardFooter());
+  }
+}
+```
+
+With this, `app/main.ts` needs to call `fire()` only on `Card`:
+
+```ts
+import {Card} from "@/features/cards";
+
+Card.fire(); // also registers CardHeader and CardFooter first
+```
+
+The same works for a container made with `Ennead`. Each child added with `.use(...)` is a dependency of the container, so the container's `fire()` registers the children first:
+
+```ts
+import {Ennead} from "khnum";
+
+export const CardList = new Ennead("x-card-list").use(CardHeader, CardFooter).build();
+```
+
+Use `dependencies` for children that a component renders itself. Do not use it to list every component in the app: it creates a chain of `fire()` calls, and a component that is not used by its parent should be registered where it is needed.
 
 ## When the application gets large
 
