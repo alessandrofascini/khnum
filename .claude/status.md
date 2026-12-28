@@ -39,6 +39,7 @@ gitGraph
 | 2026-12-28 | Guides stay on branch `docs/project-structure`               | Same docs series; no new branch                                                    | AFK                   |
 | 2026-12-28 | `tests/docs-guides.test.ts` checks the guides' claims        | The guides state behavior; a test keeps them honest                                | AFK                   |
 | 2026-12-28 | Added `docs/mold-and-clay.md` as the next AFK item           | `mold` and `Clay` are used in every example and had no guide                       | AFK                   |
+| 2026-12-28 | Added `docs/troubleshooting.md` as the next AFK item         | Pitfalls from the guides had no single place; each entry has a test                | AFK                   |
 | 2026-12-27 | Tiered models, top tier `claude-haiku-5-5` at high           | Your answer. The brief default is `claude-opus-5-5`; you named haiku, so I used it | user                  |
 | 2026-12-27 | Ultracode stays off                                          | You answered Yes, but the phrase was not in your reply                             | user                  |
 | 2026-12-27 | No attribution lines in commits                              | Your answer                                                                        | user                  |
